@@ -1,0 +1,4 @@
+instance,score,upper_bound,optimal,solve_seconds,total_seconds,plan
+DE-Dortmund,0.483827787,0.483827787,po,0.745,0.832,1
+KR-Gimhae,0.481331103,0.481331103,po,0.230,0.274,1
+ZA-Pretoria,0.483499109,0.483499109,po,2.077,2.381,1
