@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parent
 INSTANCES = ROOT / "instances_sintetike"
 RESULTS = ROOT / "results_sintetike"
 SOURCE = ROOT / "sintetike.cpp"
-QUICK = (400, 8, 0)         # mundi (raunde për rrugë), numri i varianteve, varianti i parë
-FULL = {"j": (12000, 4, 0), "k": (7000, 4, 0), "m": (8000, 4, 4)}
+QUICK = (1500, 15, 0)        # mundi (raunde për rrugë), numri i varianteve, varianti i parë
+FULL = {"j": (30000, 2, 8), "k": (7000, 4, 0), "m": (8000, 4, 4)}
 
 
 def compile_program():
