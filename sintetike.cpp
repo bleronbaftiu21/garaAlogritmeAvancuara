@@ -3,7 +3,7 @@
 // Kompilimi (Linux):    g++ -O3 -march=native -std=c++17 -pthread sintetike.cpp -o sintetike
 // Kompilimi (Windows):  pip install ziglang
 //                       python -m ziglang c++ -O3 -std=c++17 sintetike.cpp -o sintetike.exe
-// Ekzekutimi:           sintetike instanca.txt zgjidhja.txt [mundi] [variante] [varianti i pare]
+// Ekzekutimi:           sintetike instanca.txt zgjidhja.txt [mundi] [variante] [varianti i pare] [zgjidhja fillestare] [pragu]
 //
 // 1. PREPROCESSING. Dijkstra nga cdo kryqezim: koha dhe hapi i pare i rruges me te shkurter.
 // 2. GREEDY INSERTION. Cdo rruge futet ne turin dhe ne vendin ku ia vlen me se shumti: piket
@@ -14,6 +14,7 @@
 //    s'eshte me i keq se nje prag, qe zvogelohet deri ne zero.
 //      Faza 1: vetem rruget e detyrueshme, derisa te gjitha te kene vend.
 //      Faza 2: edhe opsionalet, pa hequr asnje te detyrueshme.
+//    Me nje zgjidhje fillestare, faza 2 vazhdon prej saj me prag me te ulet.
 //
 // PA RASTESI: vendi, gjatesia e copave dhe renditja ndjekin cikle fikse sipas numrit te
 // raundit; variantet ndryshojne vetem ne konstante fikse. S'ka limit kohe.
@@ -240,6 +241,22 @@ struct Search {
         improve(all, rounds, variant);
     }
     bool only = false;
+    double heat = 1;
+
+    // Vazhdon prej nje zgjidhjeje te ruajtur, me prag me te ulet.
+    void resume(const string& path, ll rounds, int variant, double scale) {
+        ifstream f(path); string line; getline(f, line);
+        for (int v = 0; v < c.C; v++) {
+            getline(f, line); getline(f, line); istringstream a(line); vector<int> nodes((istream_iterator<int>(a)), istream_iterator<int>());
+            getline(f, line); istringstream b(line); vector<int> k((istream_iterator<int>(b)), istream_iterator<int>());
+            sort(k.begin(), k.end());
+            for (size_t i = 0; i + 1 < nodes.size(); i++) for (int j : k) {
+                bool ahead = c.a[j] == nodes[i] && c.b[j] == nodes[i + 1], back = c.both[j] && c.b[j] == nodes[i] && c.a[j] == nodes[i + 1];
+                if ((ahead || back) && where[j] < 0) put(v, int(r[v].x.size()), 2 * j + (ahead ? 0 : 1));
+            }
+        }
+        heat = scale; keep(); improve(c.wanted, rounds, variant);
+    }
 
     void improve(const vector<int>& wanted, ll rounds, int variant) {
         price = (only ? 1.0 : 0.05) * density; press = (only ? 1.0 : variant % 4 < 3 ? 1.3 : 0.9) * density;
@@ -254,7 +271,7 @@ struct Search {
         while (std::gcd(stride, ll(cnt)) != 1) stride++;
         ll pos = variant * 7 % cnt; size_t open = 0;
         static const double HOT[4] = {1.0, 0.8, 1.2, 1.0};
-        const double hot = unit * HOT[variant % 4];
+        const double hot = heat * unit * HOT[variant % 4];
         static const double FUSS[5] = {0, 0.04, 0.2, 0.45, 0.8};
         double current = objective();
         // Sa here ka mbetur jashte secila rruge e detyrueshme: ato qe mbeten shpesh kane perparesi.
@@ -391,10 +408,12 @@ Result finish(const City& c, const vector<Route>& r) {
 }
 
 int main(int argc, char** argv) {
-    if (argc < 3) { cerr << "perdorimi: sintetike instanca.txt zgjidhja.txt [mundi] [variante] [varianti i pare]\n"; return 2; }
+    if (argc < 3) { cerr << "perdorimi: sintetike instanca.txt zgjidhja.txt [mundi] [variante] [varianti i pare] [zgjidhja fillestare] [pragu]\n"; return 2; }
     const double effort = argc > 3 ? atof(argv[3]) : 2000;
     const int variants = argc > 4 ? atoi(argv[4]) : 8;
     const int first = argc > 5 ? atoi(argv[5]) : 0;
+    const string from = argc > 6 ? argv[6] : "";
+    const double scale = argc > 7 ? atof(argv[7]) : 0.4;
     const int threads = max(1u, thread::hardware_concurrency());
     auto t0 = chrono::steady_clock::now();
     City c; c.load(argv[1]); c.prepare(threads);
@@ -403,7 +422,7 @@ int main(int argc, char** argv) {
     vector<thread> pool; atomic_int next{0};
     for (int k = 0; k < min(threads, variants); k++) pool.emplace_back([&] {
         for (int i; (i = next++) < variants;) {
-            Search s(c); s.run(ll(effort * c.wanted.size()), first + i); all[i] = finish(c, s.best);
+            Search s(c); if (from.empty()) s.run(ll(effort * c.wanted.size()), first + i); else s.resume(from, ll(effort * c.wanted.size()), first + i, scale * (1 + 0.5 * (i % 3))); all[i] = finish(c, s.best);
         }
     });
     for (auto& x : pool) x.join();

@@ -20,7 +20,7 @@ hyrje jep gjithmonë të njëjtën dalje.
 |---|---:|---:|---:|---:|---:|---:|
 | j | 100 | 400 | 8 | 0.3 | **0.848212** | 0.949 |
 | k | 140 | 700 | 10 | 0.5 | **0.843472** | 0.939 |
-| m | 200 | 1200 | 12 | 0.7 | **0.799394** | 0.918 |
+| m | 200 | 1200 | 12 | 0.7 | **0.803334** | 0.918 |
 
 Të tria zgjidhjet janë valide: pastrohen të gjitha rrugët e detyrueshme dhe çdo kamion
 kthehet brenda kohës T. Zgjidhjet janë te [`results_sintetike`](results_sintetike).
@@ -123,6 +123,9 @@ përkeqësojnë zgjidhjen. Punohet në dy faza:
 1. Vetëm rrugët e detyrueshme, derisa të gjitha të kenë vend.
 2. Edhe rrugët opsionale, pa hequr asnjë të detyrueshme.
 
+Te `m` faza e dytë vazhdoi edhe pesë herë nga zgjidhja më e mirë, me prag më të ulët. Kjo i
+rriti pikët nga 0.799 në 0.803.
+
 **Pa rastësi.** Vendi ku pritet, gjatësia e copave dhe renditja ndjekin cikle fikse sipas
 numrit të raundit. Provohen disa variante me konstante të ndryshme fikse dhe merret më i miri.
 
@@ -165,7 +168,7 @@ zgjidhjet dhe i shkruan pikët në ekran dhe te `results_sintetike/results.csv`.
 ruhet vetëm nëse është më e mirë se ajo e ruajtur. Ka edhe dy mënyra tjera:
 
 - `python run.py --kontrollo` vetëm i kontrollon zgjidhjet e ruajtura dhe tregon pikët.
-- `python run.py --plote` e përsërit kërkimin e gjatë që dha rezultatet në tabelë.
+- `python run.py --plote` e përsërit kërkimin e gjatë që dha rezultatet në tabelë (disa minuta).
 
 Qytetet e mëdha:
 
